@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 20px;
+            background-color: #1a1a2e; /* Dark purple-ish black for premium classic feel */
+            background-image: 
+                /* Repeating SVG doodle pattern - no external image needed */
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpattern id='doodle' patternUnits='userSpaceOnUse' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23ffffff' opacity='0.05'/%3E%3Cpath d='M10 10 L15 15 M20 20 L25 25' stroke='%23ffffff' stroke-width='0.5' opacity='0.3'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%23ffffff' opacity='0.2'/%3E%3Cpath d='M40 40 Q45 45 50 40' stroke='%23ffffff' stroke-width='0.5' opacity='0.3' fill='none'/%3E%3Crect x='55' y='55' width='5' height='5' fill='%23ffffff' opacity='0.2'/%3E%3Cline x1='65' y1='65' x2='70' y2='70' stroke='%23ffffff' stroke-width='0.5' opacity='0.3'/%3E%3Cpath d='M75 75 L80 80 M85 85 L90 90' stroke='%23ffffff' stroke-width='0.5' opacity='0.3'/%3E%3Ccircle cx='95' cy='95' r='1' fill='%23ffffff' opacity='0.2'/%3E%3C/pattern%3E%3Cuse href='%23doodle' x='0' y='0'/%3E%3Cuse href='%23doodle' x='50' y='0'/%3E%3Cuse href='%23doodle' x='0' y='50'/%3E%3Cuse href='%23doodle' x='50' y='50'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 100px 100px; /* Adjust size for denser pattern */
+            min-height: 100vh;
+            color: #ecf0f1;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* Background animations: Floating particles - subtle for classic feel */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(138, 43, 226, 0.5); /* Purple particles to match theme */
+            border-radius: 50%;
+            animation: float-particle 8s linear infinite;
+        }
+        .particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 20%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 30%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 40%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 50%; animation-delay: 1s; }
+        .particle:nth-child(6) { left: 60%; animation-delay: 3s; }
+        .particle:nth-child(7) { left: 70%; animation-delay: 5s; }
+        .particle:nth-child(8) { left: 80%; animation-delay: 7s; }
+        .particle:nth-child(9) { left: 90%; animation-delay: 0.5s; }
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        /* Subtle wave animation in background */
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(to top, rgba(138, 43, 226, 0.1), transparent);
+            animation: wave 12s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        h1 {
+            text-align: center;
+            color: #ecf0f1;
+            font-size: 2em;
+            margin: 0;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            animation: fadeInDown 1s ease-out;
+            flex: 1;
+        }
+        .search-container {
+            margin: 0;
+            position: relative;
+        }
+        .search-input {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 1px solid #4b0082;
+            border-radius: 25px;
+            width: 300px;
+            max-width: 80vw;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideInLeft 0.8s ease-out;
+            background: rgba(75, 0, 130, 0.8);
+            color: #ecf0f1;
+        }
+        .search-input::placeholder {
+            color: #d8bfd8;
+        }
+        .search-input:focus {
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.3);
+            transform: scale(1.02);
+            border-color: #8a2be2;
+            background: rgba(75, 0, 130, 1);
+        }
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .item-card {
+            text-align: center;
+            border: none;
+            border-radius: 15px;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #2c2c54;
+            position: relative;
+            transform: translateY(20px) scale(0.98);
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards, float 6s ease-in-out infinite 1s, subtleGlow 3s ease-in-out infinite alternate;
+        }
+        .item-card:nth-child(1) { animation-delay: 0.1s; }
+        .item-card:nth-child(2) { animation-delay: 0.2s; }
+        .item-card:nth-child(3) { animation-delay: 0.3s; }
+        .item-card:nth-child(4) { animation-delay: 0.4s; }
+        .item-card:nth-child(5) { animation-delay: 0.5s; }
+        .item-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 30px rgba(138, 43, 226, 0.3);
+            animation-play-state: paused;
+        }
+        .item-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .item-card:hover img {
+            transform: scale(1.05);
+        }
+        .item-card a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .item-name {
+            padding: 15px;
+            font-weight: 600;
+            color: #ecf0f1;
+            font-size: 1em;
+            margin: 0;
+            transition: color 0.3s ease;
+        }
+        .item-card:hover .item-name {
+            color: #8a2be2;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background: #2c2c54;
+            color: #8a2be2;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            border: 1px solid #4b0082;
+        }
+        .back-link:hover {
+            background: #8a2be2;
+            color: white;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.3);
+        }
+        .no-items {
+            text-align: center;
+            padding: 50px;
+            color: #d8bfd8;
+        }
+        .no-items h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        #loadingModal, #clickModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2c2c54;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 300px;
+            animation: modalPop 0.3s ease-out;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            color: #ecf0f1;
+        }
+        @keyframes modalPop {
+            from { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        .progress-container {
+            width: 100%;
+            background: #4b0082;
+            border-radius: 5px;
+            margin: 20px 0;
+            height: 20px;
+            overflow: hidden;
+            border: 1px solid #4b0082;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8a2be2, #4b0082);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: progressGlow 1s ease-in-out infinite alternate;
+        }
+        @keyframes progressGlow {
+            from { box-shadow: 0 0 5px rgba(138, 43, 226, 0.3); }
+            to { box-shadow: 0 0 10px rgba(138, 43, 226, 0.5); }
+        }
+        .step-text {
+            text-align: left;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #d8bfd8;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        @keyframes subtleGlow {
+            from { box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+            to { box-shadow: 0 4px 20px rgba(138, 43, 226, 0.2); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        /* Background subtle animation - dark shimmer */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
+            animation: shimmer 4s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) skewX(-25deg); }
+            100% { transform: translateX(100%) skewX(-25deg); }
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-container {
+                margin-bottom: 20px;
+            }
+            .item-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+            }
+            h1 { font-size: 1.5em; }
+        }
+        /* Channel Popup - premium modal */
+        #channelModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+        }
+        .channel-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2c2c54;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: modalPop 0.3s ease-out;
+            color: #ecf0f1;
+        }
+        .channel-modal-content h2 {
+            color: #ecf0f1;
+            margin-bottom: 20px;
+        }
+        .channel-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #8a2be2, #4b0082);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 15px;
+        }
+        .channel-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+        .close-channel {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #d8bfd8;
+            transition: color 0.3s ease;
+        }
+        .close-channel:hover {
+            color: #8a2be2;
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    <div class="wave"></div>
+    <div class="header">
+        <div class="search-container">
+            <input type="text" class="search-input" id="itemSearch" placeholder="Search items...">
+        </div>
+        <h1>{{ title }}</h1>
+    </div>
+    
+    {% if items %}
+    <div class="item-grid" id="itemGrid">
+        {% set path_parts = request.path.split('/') | reject('==', '') | list %}
+        {% set site_name = path_parts[1] if path_parts|length > 1 else '' %}
+        {% set ts_id = path_parts[3] if path_parts|length > 3 else '' %}
+        {% set sub_id = path_parts[5] if path_parts|length > 5 else '' %}
+        {% set has_ts = 'ts' in request.path %}
+        {% set has_sub = 'sub' in request.path %}
+        {% for item in items %}
+        {% if not has_ts %}
+            {% set link = '/site/' + site_name + '/ts/' + item.id|string %}
+        {% elif not has_sub %}
+            {% set link = '/site/' + site_name + '/ts/' + ts_id + '/sub/' + item.id|string %}
+        {% else %}
+            {% set link = '/generate/' + site_name + '/' + ts_id + '/' + sub_id + '/' + item.id|string %}
+        {% endif %}
+        <div class="item-card" data-item-name="{{ item.title if item.title else item.name }}">
+            <a href="{{ link }}">
+                {% if item.logo and item.logo != '' %}
+                <img src="{{ item.logo }}" alt="{{ item.title if item.title else item.name }}" onerror="this.style.display='none'; this.nextElementSibling.style.paddingTop='50px';">
+                {% endif %}
+                <div class="item-name">{{ item.title if item.title else item.name }}</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-items">
+        <h2>No {{ 'test series' if 'Test Series' in title else 'subjects' if 'Subjects' in title else 'tests' }} found</h2>
+    </div>
+    {% endif %}
+    
+    {% if request.path != '/' %}
+    <div style="text-align: center;">
+        <a href="{% if has_sub %}/site/{{ site_name }}/ts/{{ ts_id }}{% elif has_ts %}/site/{{ site_name }}{% else %}/{% endif %}" class="back-link">Back</a>
+    </div>
+    {% endif %}
+
+    <!-- Loading Modal -->
+    <div id="loadingModal">
+        <div class="modal-content">
+            <h3>Generating Quiz...</h3>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p id="progress-text">0%</p>
+            <div id="step-text" class="step-text"></div>
+        </div>
+    </div>
+
+    <!-- Click Modal -->
+    <div id="clickModal">
+        <div class="modal-content">
+            <h3 id="clickMessage">Loading...</h3>
+        </div>
+    </div>
+
+    <!-- Channel Popup Modal -->
+    <div id="channelModal">
+        <div class="channel-modal-content">
+            <span class="close-channel" onclick="document.getElementById('channelModal').style.display='none'">&times;</span>
+            <h2>Join Our Quiz Channel Now!</h2>
+            <p>Stay updated with latest quizzes and tips!</p>
+            <a href="{{ channel_link }}" target="_blank" class="channel-btn">Join Now</a>
+        </div>
+    </div>
+
+    <script>
+        const CHANNEL_LINK = "{{ channel_link }}";
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Search functionality for items
+            const searchInput = document.getElementById('itemSearch');
+            const itemCards = document.querySelectorAll('.item-card');
+            const itemGrid = document.getElementById('itemGrid');
+
+            if (searchInput && itemCards.length > 0) {
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = searchInput.value.toLowerCase().trim();
+                    let visibleCount = 0;
+
+                    itemCards.forEach(function(card) {
+                        const itemName = card.querySelector('.item-name').textContent.toLowerCase();
+                        if (itemName.includes(searchTerm)) {
+                            card.style.display = 'block';
+                            visibleCount++;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    // If no results, show a message
+                    if (visibleCount === 0 && searchTerm !== '') {
+                        itemGrid.innerHTML = '<div style="text-align: center; color: #d8bfd8; padding: 50px; grid-column: 1 / -1;"><h2>No items found matching your search.</h2></div>';
+                    } else if (visibleCount > 0 && searchTerm === '') {
+                        // Restore original grid if search is cleared
+                        location.reload(); // Simple way to restore
+                    }
+                });
+            }
+
+            const generateLinks = document.querySelectorAll('.item-card a[href^="/generate/"]');
+            const allLinks = document.querySelectorAll('.item-card a');
+            const clickModal = document.getElementById('clickModal');
+            const clickMessage = document.getElementById('clickMessage');
+
+            // For all links: show click popup briefly (200ms) without blocking navigation
+            allLinks.forEach(function(link) {
+                const itemCard = link.closest('.item-card');
+                const itemName = itemCard ? itemCard.getAttribute('data-item-name') : 'Item';
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    clickMessage.textContent = `You clicked on: ${itemName}`;
+                    clickModal.style.display = 'block';
+                    // Auto-hide after 200ms and navigate
+                    setTimeout(() => {
+                        clickModal.style.display = 'none';
+                        window.location.href = link.href;
+                    }, 200);
+                });
+            });
+
+            // Override for generate links with progress
+            generateLinks.forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault(); // Already prevented above, but ensure
+                    const modal = document.getElementById('loadingModal');
+                    const progressBar = document.getElementById('progressBar');
+                    const progressText = document.getElementById('progress-text');
+                    const stepText = document.getElementById('step-text');
+                    modal.style.display = 'block';
+
+                    // Fast progress: total ~800ms to 100%, then 200ms delay
+                    const steps = [
+                        { percent: 25, text: 'Step 1 - Extracting test series', duration: 200 },
+                        { percent: 50, text: 'Step 2 - Extracting questions', duration: 200 },
+                        { percent: 75, text: 'Step 3 - Making HTML', duration: 200 },
+                        { percent: 100, text: 'Step 4 - Setting up test', duration: 200 }
+                    ];
+
+                    let stepIndex = 0;
+
+                    function advanceStep() {
+                        if (stepIndex < steps.length) {
+                            const step = steps[stepIndex];
+                            stepText.textContent = step.text;
+                            progressBar.style.width = step.percent + '%';
+                            progressText.textContent = step.percent + '%';
+                            stepIndex++;
+                            setTimeout(advanceStep, step.duration);
+                        } else {
+                            // Quick redirect after 100%
+                            setTimeout(() => {
+                                window.location.href = link.href;
+                            }, 200);
+                        }
+                    }
+                    advanceStep();
+                });
+            });
+
+            // Random popup: 20% chance on page load, randomly timed
+            if (Math.random() < 0.2) {
+                setTimeout(() => {
+                    document.getElementById('channelModal').style.display = 'block';
+                }, Math.random() * 5000 + 2000);  // 2-7 seconds delay
+            }
+        });
+    </script>
+</body>
+</html>

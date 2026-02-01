@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #1a1a2e; /* Dark purple-ish black for premium classic feel */
+            background-image: 
+                /* Repeating SVG doodle pattern - no external image needed */
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpattern id='doodle' patternUnits='userSpaceOnUse' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23ffffff' opacity='0.05'/%3E%3Cpath d='M10 10 L15 15 M20 20 L25 25' stroke='%23ffffff' stroke-width='0.5' opacity='0.3'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%23ffffff' opacity='0.2'/%3E%3Cpath d='M40 40 Q45 45 50 40' stroke='%23ffffff' stroke-width='0.5' opacity='0.3' fill='none'/%3E%3Crect x='55' y='55' width='5' height='5' fill='%23ffffff' opacity='0.2'/%3E%3Cline x1='65' y1='65' x2='70' y2='70' stroke='%23ffffff' stroke-width='0.5' opacity='0.3'/%3E%3Cpath d='M75 75 L80 80 M85 85 L90 90' stroke='%23ffffff' stroke-width='0.5' opacity='0.3'/%3E%3Ccircle cx='95' cy='95' r='1' fill='%23ffffff' opacity='0.2'/%3E%3C/patterngroup%3E%3Cuse href='%23doodle' x='0' y='0'/%3E%3Cuse href='%23doodle' x='50' y='0'/%3E%3Cuse href='%23doodle' x='0' y='50'/%3E%3Cuse href='%23doodle' x='50' y='50'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 100px 100px; /* Adjust size for denser pattern */
+            min-height: 100vh;
+            color: #ecf0f1;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* Add more doodle elements if needed by extending the SVG */
+        /* Background animations: Floating particles - subtle for classic feel */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(138, 43, 226, 0.5); /* Purple particles to match theme */
+            border-radius: 50%;
+            animation: float-particle 8s linear infinite;
+        }
+        .particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 20%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 30%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 40%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 50%; animation-delay: 1s; }
+        .particle:nth-child(6) { left: 60%; animation-delay: 3s; }
+        .particle:nth-child(7) { left: 70%; animation-delay: 5s; }
+        .particle:nth-child(8) { left: 80%; animation-delay: 7s; }
+        .particle:nth-child(9) { left: 90%; animation-delay: 0.5s; }
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        /* Subtle wave animation in background */
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(to top, rgba(138, 43, 226, 0.1), transparent);
+            animation: wave 12s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        h1 {
+            text-align: center;
+            color: #ecf0f1;
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            animation: fadeInDown 1s ease-out;
+            flex: 1;
+        }
+        .search-container {
+            margin: 0;
+            position: relative;
+        }
+        .search-input {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 1px solid #4b0082;
+            border-radius: 25px;
+            width: 300px;
+            max-width: 80vw;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideInLeft 0.8s ease-out;
+            background: rgba(75, 0, 130, 0.8);
+            color: #ecf0f1;
+        }
+        .search-input::placeholder {
+            color: #d8bfd8;
+        }
+        .search-input:focus {
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.3);
+            transform: scale(1.02);
+            border-color: #8a2be2;
+            background: rgba(75, 0, 130, 1);
+        }
+        .site-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .site-card {
+            text-align: center;
+            border: none;
+            border-radius: 15px;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #2c2c54;
+            position: relative;
+            transform: translateY(20px) scale(0.98);
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards, float 6s ease-in-out infinite 1s, subtleGlow 3s ease-in-out infinite alternate;
+        }
+        .site-card:nth-child(1) { animation-delay: 0.1s; }
+        .site-card:nth-child(2) { animation-delay: 0.2s; }
+        .site-card:nth-child(3) { animation-delay: 0.3s; }
+        .site-card:nth-child(4) { animation-delay: 0.4s; }
+        .site-card:nth-child(5) { animation-delay: 0.5s; }
+        .site-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 30px rgba(138, 43, 226, 0.3);
+            animation-play-state: paused;
+        }
+        .site-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .site-card:hover img {
+            transform: scale(1.05);
+        }
+        .site-card a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .site-name {
+            margin: 15px;
+            font-weight: 600;
+            color: #ecf0f1;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+        .site-card:hover .site-name {
+            color: #8a2be2;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        @keyframes subtleGlow {
+            from { box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+            to { box-shadow: 0 4px 20px rgba(138, 43, 226, 0.2); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        /* Background subtle animation - dark shimmer */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
+            animation: shimmer 4s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) skewX(-25deg); }
+            100% { transform: translateX(100%) skewX(-25deg); }
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-container {
+                margin-bottom: 20px;
+            }
+            .site-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+            }
+            h1 { font-size: 2em; }
+        }
+        /* Channel Popup - premium modal */
+        #channelModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+        }
+        .channel-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2c2c54;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: modalPop 0.3s ease-out;
+            color: #ecf0f1;
+        }
+        @keyframes modalPop {
+            from { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        .channel-modal-content h2 {
+            color: #ecf0f1;
+            margin-bottom: 20px;
+        }
+        .channel-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #8a2be2, #4b0082);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 15px;
+        }
+        .channel-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+        .close-channel {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #d8bfd8;
+            transition: color 0.3s ease;
+        }
+        .close-channel:hover {
+            color: #8a2be2;
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    <div class="wave"></div>
+    <div class="header">
+        <div class="search-container">
+            <input type="text" class="search-input" id="siteSearch" placeholder="Search sites...">
+        </div>
+        <h1>Available Sites</h1>
+    </div>
+    <div class="site-grid" id="siteGrid">
+        {% for site in sites %}
+        <div class="site-card">
+            <a href="/site/{{ site.name }}">
+                <img src="{{ site.photo_url }}" alt="{{ site.name }}" onerror="this.src='{{ default_photo }}'">
+                <div class="site-name">{{ site.name }}</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Channel Popup Modal -->
+    <div id="channelModal">
+        <div class="channel-modal-content">
+            <span class="close-channel" onclick="document.getElementById('channelModal').style.display='none'">&times;</span>
+            <h2>Join Our Quiz Channel Now!</h2>
+            <p>Stay updated with latest quizzes and tips!</p>
+            <a href="{{ channel_link }}" target="_blank" class="channel-btn">Join Now</a>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_PHOTO = "{{ default_photo }}";
+        const CHANNEL_LINK = "{{ channel_link }}";
+
+        // Search functionality for sites
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('siteSearch');
+            const siteCards = document.querySelectorAll('.site-card');
+            const siteGrid = document.getElementById('siteGrid');
+
+            searchInput.addEventListener('input', function() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                let visibleCount = 0;
+
+                siteCards.forEach(function(card) {
+                    const siteName = card.querySelector('.site-name').textContent.toLowerCase();
+                    if (siteName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // If no results, show a message (optional, but keeps it clean)
+                if (visibleCount === 0 && searchTerm !== '') {
+                    siteGrid.innerHTML = '<div style="text-align: center; color: #d8bfd8; padding: 50px; grid-column: 1 / -1;"><h2>No sites found matching your search.</h2></div>';
+                } else if (visibleCount > 0 && searchTerm === '') {
+                    // Restore original grid if search is cleared
+                    location.reload(); // Simple way to restore, since no dynamic changes otherwise
+                }
+            });
+        });
+
+        // Random popup: 20% chance on page load, randomly timed
+        if (Math.random() < 0.2) {
+            setTimeout(() => {
+                document.getElementById('channelModal').style.display = 'block';
+            }, Math.random() * 5000 + 2000);  // 2-7 seconds delay
+        }
+    </script>
+</body>
+</html>
